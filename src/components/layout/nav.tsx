@@ -45,9 +45,10 @@ export function Nav() {
           )}
         >
           <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2.5">
-            <span className="grid h-10 w-10 place-items-center overflow-hidden rounded-full ring-1 ring-white/15">
-              <Image src="/logo-mark.png" alt="Away Tweaks logo" width={40} height={40} className="h-full w-full object-cover" />
-            </span>
+            {/* The transparent A on its own, no tile: its glow is part of the
+                mark, so it is drawn a little larger than the old 40px disc and
+                pulled in with negative margins to keep the bar's height. */}
+            <Image src="/brand/away-a.webp" alt="Away Tweaks logo" width={48} height={48} className="-my-1 -mr-1 h-12 w-12 object-contain" />
             <span className="font-display text-lg font-bold tracking-tight">
               Away<span className="text-electric"> Tweaks</span>
             </span>

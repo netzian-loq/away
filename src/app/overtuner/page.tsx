@@ -155,7 +155,7 @@ export default async function OverTunerPage() {
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full"
-                  style={{ background: "radial-gradient(circle, oklch(0.5 0.24 300 / 0.35), transparent 70%)" }}
+                  style={{ background: "radial-gradient(circle, oklch(0.34 0.16 290 / 0.35), transparent 70%)" }}
                 />
                 <Icon3d name={GROUP_ICONS[gpu.icon]} size={88} className="-ml-2" />
                 <h3 className="mt-5 font-display text-2xl font-bold">{gpu.title}</h3>

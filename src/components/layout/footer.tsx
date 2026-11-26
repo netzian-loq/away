@@ -46,9 +46,7 @@ export function Footer() {
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-16">
           <div className="min-w-0">
             <Link href="/" className="inline-flex items-center gap-2.5">
-              <span className="grid h-10 w-10 place-items-center overflow-hidden rounded-full ring-1 ring-white/15">
-                <Image src="/logo-mark.png" alt="Away Tweaks logo" width={40} height={40} className="h-full w-full object-cover" />
-              </span>
+              <Image src="/brand/away-a.webp" alt="Away Tweaks logo" width={48} height={48} className="-my-1 -mr-1 h-12 w-12 object-contain" />
               <span className="font-display text-lg font-bold">
                 Away<span className="text-electric"> Tweaks</span>
               </span>

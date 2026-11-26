@@ -101,7 +101,7 @@ export function RouteCurtain() {
       }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo-mark-192.webp" alt="" width={96} height={96} className="h-24 w-24 rounded-3xl" />
+      <img src="/brand/away-a-192.webp" alt="" width={112} height={112} className="h-28 w-28" />
     </div>
   );
 }

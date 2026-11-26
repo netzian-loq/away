@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/sections/hero";
 import { Manifesto } from "@/components/sections/manifesto";
-import { VideoShowcase } from "@/components/sections/video-showcase";
+import { ZoomWord } from "@/components/motion/zoom-word";
+import { FrameTimeCompare } from "@/components/sections/frame-time-compare";
 import { ServicesTeaser } from "@/components/sections/services-teaser";
 import { WhyUs } from "@/components/sections/why-us";
 import { PricingTable } from "@/components/sections/pricing-table";
@@ -10,6 +11,7 @@ import { SoftwareLinks } from "@/components/sections/software-links";
 import { FreeUtility } from "@/components/sections/free-utility";
 import { FinalCTA } from "@/components/sections/final-cta";
 import { JsonLd } from "@/components/seo/json-ld";
+import { Reveal } from "@/components/motion/reveal";
 import { HOME_TITLE, OG_BASE, SITE } from "@/content/site";
 import { getDisplayCurrency } from "@/lib/currency.server";
 
@@ -52,12 +54,22 @@ export default async function HomePage() {
           infinite 26s scroll of "FPS BOOST · LOW LATENCY · …" repeated the
           services section as decoration, and never stopped moving. */}
       <PricingTable currency={currency} />
+      {/* The apps come straight after the packages (owner: "put our own tools
+          right after the packages"), ahead of the single services. */}
+      <SoftwareLinks />
       <ServicesTeaser currency={currency} />
+      <ZoomWord word="Unlocked." sub="BIOS, Windows, CPU, GPU and RAM, tuned as one." />
       <Manifesto />
-      <VideoShowcase />
+      {/* Took the place of the "See AwayOS in action" video (owner's call). */}
+      <section id="smoother" className="relative py-20 sm:py-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <Reveal>
+            <FrameTimeCompare />
+          </Reveal>
+        </div>
+      </section>
       <WhyUs />
       <VouchesCTA />
-      <SoftwareLinks />
       <FreeUtility />
       <FinalCTA />
     </>

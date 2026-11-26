@@ -50,6 +50,22 @@ export function MaskReveal({
   duration = 1.1,
   as = "div",
 }: MaskRevealProps) {
+  // A plain sentence rises word by word, each word in its own mask, after
+  // zaqeraitweaks.net's section titles: the words lift out one after another
+  // rather than the line moving as one block.
+  if (typeof children === "string" && children.trim().includes(" ")) {
+    return (
+      <MaskRevealWords
+        text={children}
+        className={className}
+        innerClassName={innerClassName}
+        delay={delay}
+        duration={duration}
+        as={as}
+      />
+    );
+  }
+
   // `m` + LazyMotion rather than `motion`, as in Reveal: only the in-view
   // animation features end up in the client bundle.
   const Wrapper = as === "span" ? m.span : m.div;
@@ -88,6 +104,71 @@ export function MaskReveal({
         >
           {children}
         </Inner>
+      </Wrapper>
+    </LazyMotion>
+  );
+}
+
+/** Gap between one word starting to rise and the next. */
+const WORD_STAGGER = 0.045;
+
+/**
+ * The word-by-word form of MaskReveal. The sentence itself is kept whole in a
+ * visually hidden span, so screen readers, search engines and text queries all
+ * read one sentence; the animated words beside it are aria-hidden.
+ */
+function MaskRevealWords({
+  text,
+  className,
+  innerClassName,
+  delay,
+  duration,
+  as,
+}: {
+  text: string;
+  className?: string;
+  innerClassName?: string;
+  delay: number;
+  duration: number;
+  as: "div" | "span";
+}) {
+  const Wrapper = as === "span" ? m.span : m.div;
+  const words = text.trim().split(/\s+/);
+  return (
+    <LazyMotion features={domAnimation}>
+      <Wrapper
+        className={className}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.4 }}
+        style={{ display: as === "span" ? "inline-block" : "block" }}
+      >
+        <span className="sr-only">{text}</span>
+        <span aria-hidden="true">
+          {words.map((word, i) => (
+            <span key={i}>
+              <span
+                style={{
+                  display: "inline-block",
+                  overflow: "hidden",
+                  verticalAlign: "bottom",
+                  paddingBottom: DESCENDER_PAD,
+                  marginBottom: `-${DESCENDER_PAD}`,
+                }}
+              >
+                <m.span
+                  className={innerClassName}
+                  style={{ display: "inline-block" }}
+                  variants={{ hidden: { y: "108%" }, visible: { y: "0%" } }}
+                  transition={{ duration, delay: delay + i * WORD_STAGGER, ease: EASE }}
+                >
+                  {word}
+                </m.span>
+              </span>
+              {i < words.length - 1 ? " " : null}
+            </span>
+          ))}
+        </span>
       </Wrapper>
     </LazyMotion>
   );

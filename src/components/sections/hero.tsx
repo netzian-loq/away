@@ -66,18 +66,16 @@ export function Hero() {
 
           {/* 5 of 12 — supporting evidence, deliberately quieter. */}
           <div className="lg:col-span-5 lg:pl-10">
-            <span className="inline-grid h-28 w-28 place-items-center overflow-hidden rounded-3xl ring-1 ring-white/15 shadow-[0_24px_60px_-24px_var(--electric-glow)]">
-              <Image
-                src="/logo.png"
-                alt="Away Tweaks"
-                // Its rendered size (h-28 = 112px), so the srcset tops out at
-                // 224px instead of shipping the 1024px source. Not prioritised:
-                // the headline is the largest paint here, not this mark.
-                width={112}
-                height={112}
-                className="h-full w-full object-cover"
-              />
-            </span>
+            {/* The transparent A, no tile behind it: the black body and its
+                violet light sit straight on the stage. Not prioritised, the
+                headline is the largest paint here, not this mark. */}
+            <Image
+              src="/brand/away-a.webp"
+              alt="Away Tweaks"
+              width={144}
+              height={144}
+              className="-mt-4 -ml-4 h-36 w-36 object-contain"
+            />
 
             {/* A rule-separated list, not a card grid. No count-up: the numbers
                 are the point, the animation was decoration. */}

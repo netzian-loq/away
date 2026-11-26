@@ -12,7 +12,9 @@ describe("HomePage", () => {
     const heroIndex = headings.findIndex((h) =>
       /Stop losing fights to your own PC/i.test(h.textContent ?? ""),
     );
-    const pricingIndex = headings.findIndex((h) => h.textContent === "Bundles that save you more.");
+    // By accessible name: the visible heading is split into animated words
+    // (aria-hidden) beside one readable copy of the sentence.
+    const pricingIndex = headings.indexOf(screen.getByRole("heading", { name: "Bundles that save you more." }));
     expect(heroIndex).toBeGreaterThanOrEqual(0);
     expect(pricingIndex).toBeGreaterThan(heroIndex);
   });

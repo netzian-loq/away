@@ -4,7 +4,8 @@ import { HOME_TITLE, OG_BASE, SITE } from "@/content/site";
 import { Nav } from "@/components/layout/nav";
 import { Footer } from "@/components/layout/footer";
 import { AmbientBackground } from "@/components/layout/ambient-background";
-import { CursorGlow } from "@/components/motion/cursor-glow";
+import { BootScreen } from "@/components/layout/boot-screen";
+import { CardSpotlight } from "@/components/motion/card-spotlight";
 import { ScrollProgress } from "@/components/motion/scroll-progress";
 import { RouteCurtain } from "@/components/motion/route-curtain";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
@@ -24,9 +25,9 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
   variable: "--font-mono",
-  // Only small labels use the mono face, none of them above the fold, so it
-  // should not compete with the display and body fonts for the first paint.
-  preload: false,
+  // Preloaded: the boot screen is set in it and is the first thing painted on
+  // a visit.
+  preload: true,
 });
 
 export const metadata: Metadata = {
@@ -65,6 +66,14 @@ export const metadata: Metadata = {
 // CSS animation and transitions for anyone who genuinely asks for it.
 const PERF_LITE_INIT = `(function(){try{var r=document.documentElement;var c=document.createElement('canvas');var gl=c.getContext('webgl')||c.getContext('experimental-webgl');if(!gl){r.classList.add('perf-lite');return;}var e=gl.getExtension('WEBGL_debug_renderer_info');var n=e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):'';if(/swiftshader|llvmpipe|software|microsoft basic render/i.test(String(n))){r.classList.add('perf-lite');}}catch(_){}})();`;
 
+// Runs before first paint, right before the boot screen in the markup: shows
+// the BIOS boot screen on every full page load (owner's call; it used to show
+// once per session and he never saw it again after the first). Moving between
+// pages inside the site is client-side and never reloads, so it does not
+// replay there. Never for crawlers or automated browsers: they would index or
+// time a cover.
+const BOOT_INIT = `(function(){try{var n=navigator;if(n.webdriver||/bot|crawl|spider|slurp|lighthouse|pagespeed|headless/i.test(n.userAgent))return;document.documentElement.classList.add('booting');}catch(_){}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
@@ -74,17 +83,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="bg-background text-foreground antialiased">
         <script dangerouslySetInnerHTML={{ __html: PERF_LITE_INIT }} />
+        <script dangerouslySetInnerHTML={{ __html: BOOT_INIT }} />
+        <BootScreen />
         <div aria-hidden="true" className="curtain">
           {/* A plain img: this has to paint with the very first frame, and
               next/image would add a lazy-loading wrapper around it. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-mark-192.webp" alt="" width={96} height={96} className="h-24 w-24 rounded-3xl" />
+          <img src="/brand/away-a-192.webp" alt="" width={112} height={112} className="h-28 w-28" />
         </div>
         <RouteCurtain />
         <SmoothScroll />
         <ScrollProgress />
         <AmbientBackground />
-        <CursorGlow />
+        <CardSpotlight />
         <Nav />
         <main>{children}</main>
         <Footer />

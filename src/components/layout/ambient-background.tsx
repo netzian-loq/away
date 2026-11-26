@@ -12,14 +12,14 @@ export function AmbientBackground() {
         className="absolute inset-0"
         style={{
           background:
-            "linear-gradient(180deg, oklch(0.17 0.09 305) 0%, oklch(0.11 0.06 300) 42%, oklch(0.14 0.08 310) 100%)",
+            "linear-gradient(180deg, oklch(0.11 0.04 290) 0%, oklch(0.075 0.02 290) 42%, oklch(0.095 0.035 290) 100%)",
         }}
       />
       <div
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(120% 70% at 50% -10%, oklch(0.34 0.16 305 / 0.5) 0%, transparent 60%)",
+            "radial-gradient(120% 70% at 50% -10%, oklch(0.26 0.14 289 / 0.5) 0%, transparent 60%)",
         }}
       />
       {/* The drift itself is declared in globals.css against `.aurora-a`…`-d`,
@@ -30,19 +30,19 @@ export function AmbientBackground() {
       <div
         className="aurora-blob aurora-a absolute -top-1/4 -left-1/4 h-[50rem] w-[50rem] rounded-full blur-3xl"
         style={{
-          background: "radial-gradient(circle, oklch(0.45 0.24 300 / 0.5) 0%, transparent 70%)",
+          background: "radial-gradient(circle, oklch(0.3 0.16 289 / 0.42) 0%, transparent 70%)",
         }}
       />
       <div
         className="aurora-blob aurora-b absolute top-1/3 -right-1/4 h-[46rem] w-[46rem] rounded-full blur-3xl"
         style={{
-          background: "radial-gradient(circle, oklch(0.47 0.25 330 / 0.42) 0%, transparent 70%)",
+          background: "radial-gradient(circle, oklch(0.27 0.14 292 / 0.34) 0%, transparent 70%)",
         }}
       />
       <div
         className="aurora-blob aurora-c absolute -bottom-1/4 left-1/3 hidden h-[46rem] w-[46rem] rounded-full blur-3xl sm:block"
         style={{
-          background: "radial-gradient(circle, oklch(0.42 0.23 270 / 0.38) 0%, transparent 70%)",
+          background: "radial-gradient(circle, oklch(0.26 0.14 284 / 0.32) 0%, transparent 70%)",
         }}
       />
       {/* Fourth and third blobs are desktop-only: on a phone they overlap the
@@ -51,7 +51,7 @@ export function AmbientBackground() {
       <div
         className="aurora-blob aurora-d absolute top-1/4 left-1/4 hidden h-[38rem] w-[38rem] rounded-full blur-3xl sm:block"
         style={{
-          background: "radial-gradient(circle, oklch(0.5 0.22 315 / 0.28) 0%, transparent 70%)",
+          background: "radial-gradient(circle, oklch(0.3 0.15 290 / 0.22) 0%, transparent 70%)",
         }}
       />
     </div>

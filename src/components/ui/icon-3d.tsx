@@ -1,7 +1,14 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-/** The rendered icon set in /public/icons. Built by tools/icons/build_icons.py. */
+/**
+ * The rendered icon set in /public/icons/<ICON_SET>. Built by
+ * tools/icons/build_icons.py. The set lives in a versioned folder because the
+ * image optimiser and the CDN cache by URL: a re-render saved under the same
+ * names keeps serving the old pictures, so a new look gets a new folder.
+ */
+const ICON_SET = "v2";
+
 export type Icon3dName =
   | "ram"
   | "cpu"
@@ -29,7 +36,7 @@ export type Icon3dName =
 export function Icon3d({ name, size = 56, className }: { name: Icon3dName; size?: number; className?: string }) {
   return (
     <Image
-      src={`/icons/${name}.webp`}
+      src={`/icons/${ICON_SET}/${name}.webp`}
       alt=""
       width={size}
       height={size}

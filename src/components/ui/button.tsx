@@ -8,7 +8,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-gradient-to-br from-electric to-[var(--electric-deep)] text-background shadow-glow hover:-translate-y-0.5 hover:shadow-glow-lg",
+          "bg-gradient-to-br from-[var(--electric-fill)] to-[var(--electric-deep)] text-[var(--on-electric)] shadow-glow inset-shadow-[0_1px_0_rgb(255_255_255/0.14)] hover:-translate-y-0.5 hover:shadow-glow-lg",
         outline:
           "glass border border-white/15 text-foreground hover:border-electric/50 hover:bg-white/5",
       },

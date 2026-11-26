@@ -18,15 +18,26 @@
 }
 
 :root {
-  --background: oklch(0.115 0.065 302);
-  --foreground: oklch(0.97 0.012 300);
-  --muted-foreground: oklch(0.74 0.06 300);
-  --electric: oklch(0.62 0.25 300);
+  /* Black and dark violet, matched to the Uefi-Kompile app. Every hue sits
+     at 290: the old 300-330 range leans magenta, which read as pink. */
+  --background: oklch(0.095 0.028 290);
+  --foreground: oklch(0.97 0.008 290);
+  --muted-foreground: oklch(0.72 0.03 290);
+  /* Thin marks and small accent text only (icons, links, the logo word). */
+  --electric: oklch(0.6 0.18 290);
   /* Far stop of the primary button's gradient. A token, not a literal in the
      button, so a partner theme (.theme-1p below) can recolour the button. */
-  --electric-deep: oklch(0.5 0.2 300);
-  --electric-glow: oklch(0.62 0.27 300 / 0.45);
-  --cyan-accent: oklch(0.76 0.15 300);
+  --electric-deep: oklch(0.2 0.1 289);
+  /* Large fills (the primary button): darker than the mark tone, so the
+     biggest violet area on screen never glares. */
+  --electric-fill: oklch(0.31 0.15 289);
+  /* Label colour on an accent fill. */
+  --on-electric: oklch(0.99 0.004 290);
+  /* Card hover light (see .spotlight-card). */
+  --spot-edge: oklch(0.78 0.14 290);
+  --spot-pool: oklch(0.45 0.19 290 / 0.3);
+  --electric-glow: oklch(0.34 0.17 289 / 0.45);
+  --cyan-accent: oklch(0.7 0.12 290);
 }
 
 body {
@@ -73,8 +84,8 @@ h1, h2, h3, h4, h5, h6 {
 @utility glass {
   background: linear-gradient(
     135deg,
-    color-mix(in oklab, oklch(0.13 0.04 300) 93%, transparent),
-    color-mix(in oklab, oklch(0.135 0.045 300) 80%, transparent)
+    color-mix(in oklab, oklch(0.125 0.016 290) 94%, transparent),
+    color-mix(in oklab, oklch(0.13 0.02 290) 82%, transparent)
   );
   border: 1px solid color-mix(in oklab, white 8%, transparent);
   /* A 1px light edge along the top, so a card reads as a lit slab. */
@@ -82,7 +93,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 @utility glass-strong {
-  background: color-mix(in oklab, oklch(0.11 0.038 300) 93%, transparent);
+  background: color-mix(in oklab, oklch(0.1 0.02 290) 93%, transparent);
   backdrop-filter: blur(12px) saturate(140%);
   border: 1px solid color-mix(in oklab, white 10%, transparent);
 }
@@ -117,7 +128,7 @@ h1, h2, h3, h4, h5, h6 {
 html[data-scroll="moving"] .glass-strong,
 html[data-scroll="fast"] .glass-strong {
   backdrop-filter: none;
-  background: color-mix(in oklab, oklch(0.11 0.038 300) 98%, transparent);
+  background: color-mix(in oklab, oklch(0.1 0.02 290) 98%, transparent);
 }
 
 /* Pausing beats hiding: the blurred texture is kept, it just stops moving, so
@@ -127,15 +138,9 @@ html[data-scroll="fast"] .aurora-blob {
   animation-play-state: paused;
 }
 
+html[data-scroll="fast"] .spotlight-card::before,
 html[data-scroll="fast"] .spotlight-card::after {
   opacity: 0;
-}
-
-/* Hidden rather than made transparent — a 0-opacity layer still composites.
-   The pointer isn't the subject mid-flick, and this is one fewer full-viewport
-   layer for the compositor to carry through the scroll. */
-html[data-scroll="fast"] .cursor-glow {
-  visibility: hidden;
 }
 
 /* Scroll-scrubbed word reveal (see ScrollWordReveal). The opacity and lift are
@@ -153,8 +158,8 @@ html[data-scroll="fast"] .cursor-glow {
 @utility text-gradient {
   background: linear-gradient(
     180deg,
-    oklch(0.99 0.005 300) 0%,
-    oklch(0.88 0.07 302) 100%
+    oklch(0.99 0.004 290) 0%,
+    oklch(0.86 0.045 290) 100%
   );
   background-clip: text;
   color: transparent;
@@ -172,11 +177,15 @@ html[data-scroll="fast"] .cursor-glow {
   }
 }
 
-/* Cursor-tracking card highlight (ported from xnettweaks.com): CursorGlow
-   updates --mx/--my on the hovered .spotlight-card, and this ::after layer
-   renders a soft purple pool under the pointer. */
+/* Pointer light on a card, and only on a card (see CardSpotlight, which
+   writes --mx/--my on the hovered one). Two layers, after zaqeraitweaks.net:
+   ::before lights the stretch of the border nearest the pointer (a 1px ring,
+   cut out of a radial with a mask), ::after lays a dim pool on the face.
+   Both are invisible until the card is hovered, so the page itself carries
+   no cursor effect at all. */
 @utility spotlight-card {
   position: relative;
+  &::before,
   &::after {
     content: "";
     position: absolute;
@@ -184,23 +193,36 @@ html[data-scroll="fast"] .cursor-glow {
     border-radius: inherit;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 0.35s ease;
+    transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  &::before {
+    z-index: 1;
+    padding: 1.5px;
     background: radial-gradient(
-      220px circle at var(--mx, 50%) var(--my, 50%),
-      oklch(0.7 0.2 305 / 0.16),
-      transparent 65%
+      300px circle at var(--mx, 50%) var(--my, 0%),
+      var(--spot-edge),
+      color-mix(in oklab, var(--spot-edge) 35%, transparent) 45%,
+      transparent 75%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+  &::after {
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 0%),
+      var(--spot-pool),
+      transparent 60%
     );
   }
+  &:hover::before,
   &:hover::after {
     opacity: 1;
   }
-}
-
-@utility grid-bg {
-  background-image:
-    linear-gradient(color-mix(in oklab, var(--electric) 7%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklab, var(--electric) 7%, transparent) 1px, transparent 1px);
-  background-size: 56px 56px;
 }
 
 /* Sitewide ambient purple wash — a few large, blurred, transform-only
@@ -327,6 +349,8 @@ html[data-scroll="fast"] .cursor-glow {
   --muted-foreground: #a4a49c;
   --electric: #febc31;
   --electric-deep: #e89b12;
+  --electric-fill: #febc31;
+  --on-electric: #101010;
   --electric-glow: rgb(254 188 49 / 0.3);
   /* Solid over the violet ambient layers, then faded out over the last
      stretch so the page hands over to the Away footer without a hard edge. */
@@ -357,17 +381,11 @@ html[data-scroll="fast"] .theme-1p .glass-strong {
   background: #febc31;
   color: #101010;
 }
-/* The cursor glow is a fixed sibling of <main>, outside the themed wrapper,
-   and paints its colour inline, hence :has() and !important. Gold and
-   quieter than the violet one: on a neutral black a violet halo would read
-   as a stain. */
-body:has(.theme-1p) .cursor-glow {
-  background: radial-gradient(
-    closest-side,
-    rgb(254 188 49 / 0.14),
-    rgb(254 188 49 / 0.05) 40%,
-    transparent 70%
-  ) !important;
+/* The card hover light in their gold. On a neutral black a violet one
+   would read as a stain. */
+.theme-1p {
+  --spot-edge: rgb(254 188 49 / 0.9);
+  --spot-pool: rgb(254 188 49 / 0.1);
 }
 
 /* Stage: the panel a page's opening section sits on.
@@ -375,7 +393,8 @@ body:has(.theme-1p) .cursor-glow {
    A full-bleed surface that runs from the top of the viewport (behind the
    floating nav) to the foot of the hero and ends in two large rounded
    corners, so the hero reads as one lit object and the page proper starts
-   underneath it. The lattice is two sets of hairlines at 30 and 150 degrees.
+   underneath it. No line pattern on it: the owner turned the diamond
+   hairline lattice down, so it is light and colour only.
 
    Deliberately a deep violet with smoke in it rather than a flat saturated
    fill: the brand accent as the largest area on screen glares and makes
@@ -387,14 +406,12 @@ body:has(.theme-1p) .cursor-glow {
   overflow: hidden;
   border-radius: 0 0 44px 44px;
   background-image:
-    repeating-linear-gradient(30deg, rgb(255 255 255 / 0.055) 0 1px, transparent 1px 46px),
-    repeating-linear-gradient(150deg, rgb(255 255 255 / 0.055) 0 1px, transparent 1px 46px),
-    radial-gradient(60% 70% at 12% 38%, oklch(0.5 0.25 300 / 0.5), transparent 70%),
-    radial-gradient(50% 60% at 92% 8%, oklch(0.45 0.24 285 / 0.42), transparent 70%),
-    linear-gradient(180deg, oklch(0.2 0.11 302) 0%, oklch(0.12 0.065 300) 100%);
+    radial-gradient(70% 60% at 50% -8%, oklch(0.3 0.17 289 / 0.75), transparent 72%),
+    radial-gradient(45% 55% at 8% 60%, oklch(0.24 0.13 290 / 0.45), transparent 70%),
+    linear-gradient(180deg, oklch(0.13 0.06 290) 0%, oklch(0.085 0.025 290) 100%);
   box-shadow:
     inset 0 -1px 0 rgb(255 255 255 / 0.1),
-    0 30px 60px -40px oklch(0.5 0.25 300 / 0.55);
+    0 30px 60px -40px oklch(0.3 0.17 289 / 0.6);
 }
 @media (max-width: 640px) {
   .stage {
@@ -430,7 +447,7 @@ body:has(.theme-1p) .cursor-glow {
   place-items: center;
   pointer-events: none;
   border-radius: 0 0 44px 44px;
-  background: oklch(0.085 0.04 300);
+  background: oklch(0.07 0.02 290);
   animation: curtain-out 0.55s cubic-bezier(0.76, 0, 0.24, 1) 0.15s both;
 }
 /* Page-change transition (see RouteCurtain): the cover wipes up from the
@@ -450,7 +467,7 @@ body:has(.theme-1p) .cursor-glow {
   z-index: 100;
   display: grid;
   place-items: center;
-  background: oklch(0.085 0.04 300);
+  background: oklch(0.07 0.02 290);
 }
 .route-curtain-in {
   border-radius: 44px 44px 0 0;
@@ -466,4 +483,350 @@ body:has(.theme-1p) .cursor-glow {
 }
 .curtain > * {
   animation: curtain-mark 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Zoom-through word (see ZoomWord), after zaqeraitweaks.net.
+   ------------------------------------------------------------------
+   A tall section whose stage pins to the viewport while you scroll through
+   it. The word is scaled down from 9x to its real size, the violet light
+   behind it fades as it lands, and the line
+   underneath arrives last. All five values come in as custom properties from
+   the scroll engine; the defaults below are the finished state. */
+.zoom-word {
+  position: relative;
+  height: 240vh;
+}
+.zoom-word-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: 0 1rem;
+  text-align: center;
+  isolation: isolate;
+}
+.zoom-word-word {
+  font-size: clamp(4.5rem, 19vw, 17rem);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 0.85;
+  white-space: nowrap;
+  padding-bottom: 0.06em;
+  transform: scale(var(--zs, 1));
+  will-change: transform;
+  /* background-image, not the background shorthand: the build adds a lab()
+     copy of this rule after it, and a shorthand there resets the clip below
+     to border-box, filling the whole box instead of the letters. */
+  background-image: radial-gradient(
+    60% 80% at var(--zx, 65%) 50%,
+    oklch(0.99 0.004 290),
+    oklch(0.78 0.1 290) 30%,
+    oklch(0.5 0.18 290) 62%,
+    oklch(0.3 0.15 289) 88%
+  );
+  background-clip: text;
+  color: transparent;
+}
+.zoom-word-sub {
+  margin-top: 1.6rem;
+  font-size: clamp(1.05rem, 2.2vw, 1.4rem);
+  color: var(--muted-foreground);
+  opacity: var(--zo, 1);
+  transform: translateY(calc((1 - var(--zo, 1)) * 16px));
+}
+.zoom-word-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(60% 60% at 50% 50%, oklch(0.3 0.17 289 / 0.55), transparent 70%);
+  opacity: var(--zf, 0.45);
+}
+/* No scroll engine, no pin: the word just sits in a normal section. */
+.perf-lite .zoom-word {
+  height: auto;
+}
+.perf-lite .zoom-word-pin {
+  position: relative;
+  height: auto;
+  padding: 7rem 1rem;
+}
+@media (max-width: 640px) {
+  .zoom-word {
+    height: 190vh;
+  }
+}
+
+/* Boot screen (see BootScreen), after zaqeraitweaks.net.
+   ------------------------------------------------------------------
+   Shown only while <html> has `booting`, which the inline script in the root
+   layout sets on every full page load. The whole timeline is CSS, measured
+   from first paint:
+     0.15s  title line            0.42-1.10s  one POST line every 0.17s
+     0.15-1.30s  loading bar      1.20s  the A and the name blur in
+     1.85s  the screen closes to a lit line across the middle (0.75s)
+   The exit keyframes end on `visibility: hidden`, so the screen always goes
+   away on its own, script or no script. */
+.boot {
+  display: none;
+}
+html.booting .boot {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: oklch(0.07 0.02 290);
+  animation: boot-out 0.75s cubic-bezier(0.76, 0, 0.24, 1) 1.85s both;
+}
+/* The ordinary opening cover would only play underneath it. */
+html.booting .curtain {
+  display: none;
+}
+/* Skipping restarts the exit with no delay. */
+html.boot-skip .boot {
+  animation: boot-out 0.5s cubic-bezier(0.76, 0, 0.24, 1) 0s both;
+}
+html.boot-skip .boot::after {
+  animation: boot-flash 0.5s linear 0s both;
+}
+@keyframes boot-out {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(50% 0 50% 0);
+    visibility: hidden;
+  }
+}
+/* The lit line the screen closes onto. */
+.boot::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, oklch(0.72 0.16 290), transparent);
+  box-shadow: 0 0 30px 6px oklch(0.5 0.2 290 / 0.7);
+  opacity: 0;
+  animation: boot-flash 0.75s linear 1.85s both;
+}
+@keyframes boot-flash {
+  0% {
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.boot-in {
+  width: min(520px, calc(100% - 40px));
+}
+.boot-log {
+  min-height: 150px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.9;
+  letter-spacing: 0;
+  color: oklch(0.78 0.04 290 / 0.75);
+}
+.boot-log > div {
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  opacity: 0;
+  /* Hidden until its delay, then held at 1 by `forwards`. Both keyframes are
+     1 on purpose: a 0-to-1 step this short is rounded by Chrome to its start
+     value on some delays, which left three lines blank after they printed. */
+  animation: boot-line 0.01s linear var(--d, 0s) forwards;
+}
+/* Each line prints its label, the dots run out to the right edge, then the
+   result lands at the end of them. */
+.boot-log .boot-dots {
+  clip-path: inset(0 100% 0 0);
+  animation: boot-dots 0.14s linear var(--d, 0s) forwards;
+}
+@keyframes boot-dots {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.boot-log .boot-val {
+  opacity: 0;
+  animation: boot-line 0.01s linear calc(var(--d, 0s) + 0.15s) forwards;
+}
+/* A block cursor blinking under the log while it prints. */
+.boot-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 14px;
+  margin-top: 6px;
+  background: oklch(0.74 0.15 290);
+  box-shadow: 0 0 10px oklch(0.55 0.22 290 / 0.8);
+  animation:
+    boot-blink 0.42s steps(1) 0.15s 3,
+    boot-hide 0.01s linear 1.2s forwards;
+}
+@keyframes boot-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes boot-hide {
+  from,
+  to {
+    opacity: 0;
+  }
+}
+@keyframes boot-line {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+.boot-dots {
+  flex: 1;
+  overflow: hidden;
+  color: oklch(0.6 0.12 290 / 0.35);
+}
+.boot-ok {
+  color: oklch(0.74 0.15 290);
+  text-shadow: 0 0 10px oklch(0.55 0.22 290 / 0.8);
+}
+.boot-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 22px;
+  animation: boot-brand 0.7s cubic-bezier(0.16, 1, 0.3, 1) 1.2s both;
+}
+@keyframes boot-brand {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.boot-mark {
+  width: 84px;
+  height: 84px;
+  margin: -10px -6px -10px -10px;
+  flex: none;
+}
+.boot-name {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  color: var(--foreground);
+}
+.boot-sub {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: oklch(0.72 0.03 290);
+}
+.boot-meter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+/* Counts 0-100% in step with the bar, from a typed custom property. */
+@property --boot-p {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+.boot-pct {
+  min-width: 4ch;
+  text-align: right;
+  font-size: 12px;
+  color: oklch(0.74 0.15 290);
+  counter-reset: boot-p var(--boot-p);
+  animation: boot-count 1.15s linear 0.15s both;
+}
+.boot-pct::after {
+  content: counter(boot-p) "%";
+}
+@keyframes boot-count {
+  from {
+    --boot-p: 0;
+  }
+  82% {
+    --boot-p: 80;
+  }
+  to {
+    --boot-p: 100;
+  }
+}
+.boot-bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.07);
+}
+.boot-bar i {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: linear-gradient(90deg, oklch(0.3 0.15 289), oklch(0.6 0.18 290), oklch(0.74 0.15 290));
+  box-shadow: 0 0 12px oklch(0.6 0.2 290);
+  animation: boot-bar 1.15s linear 0.15s both;
+}
+@keyframes boot-bar {
+  from {
+    transform: scaleX(0);
+  }
+  82% {
+    transform: scaleX(0.8);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.boot-skip {
+  position: absolute;
+  right: 20px;
+  bottom: 18px;
+  font-size: 11.5px;
+  color: oklch(0.6 0.03 290);
+}
+/* Exempt from the reduced-motion flattening for the same reason as the
+   curtains: this machine reports `reduce` unconditionally, and flattened to
+   0.01ms the screen would blink rather than boot. It is short, one-shot and
+   skippable. */
+@media (prefers-reduced-motion: reduce) {
+  html.booting .boot,
+  html.booting .boot::after {
+    animation-duration: 0.75s !important;
+  }
+  html.boot-skip .boot,
+  html.boot-skip .boot::after {
+    animation-duration: 0.5s !important;
+  }
+  .boot-brand {
+    animation-duration: 0.7s !important;
+  }
+  .boot-bar i,
+  .boot-pct {
+    animation-duration: 1.15s !important;
+  }
+  .boot-log .boot-dots {
+    animation-duration: 0.14s !important;
+  }
 }

@@ -52,7 +52,7 @@ export function PricingTable({ currency = BASE_CURRENCY }: { currency?: DisplayC
                   <span
                     className={`absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wider ${
                       tier.featured
-                        ? "bg-gradient-to-r from-electric to-cyan-accent text-background"
+                        ? "bg-gradient-to-r from-[var(--electric-fill)] to-[var(--electric-deep)] text-[var(--on-electric)]"
                         : "border border-electric/50 bg-background text-electric"
                     }`}
                   >

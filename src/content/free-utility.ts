@@ -10,5 +10,5 @@ export const FREE_UTILITY = {
     "Search across every tweak",
   ],
   ctaCaption: "Free forever: no purchase, no licence, no catch.",
-  video: { videoId: "pRylLsqizLA" },
+  video: { videoId: "tM5K8u7e8hk" },
 };

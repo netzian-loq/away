@@ -45,8 +45,6 @@ export function DiscountCode({
         className,
       )}
     >
-      <div className="grid-bg pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
-
       <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_auto_20rem] lg:gap-10">
         <div>
           <div className="flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.18em] text-electric">

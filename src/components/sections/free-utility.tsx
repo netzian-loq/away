@@ -14,7 +14,7 @@ export function FreeUtility() {
         <div className="glass-strong relative overflow-hidden rounded-3xl border border-white/10">
           <div className="absolute inset-0 -z-10">
             <div className="decor-blur absolute top-0 right-0 h-96 w-96 rounded-full bg-[radial-gradient(circle,var(--electric-glow)_0%,transparent_70%)] blur-3xl" />
-            <div className="decor-blur absolute bottom-0 left-0 h-96 w-96 rounded-full bg-[radial-gradient(circle,oklch(0.5_0.2_300_/_0.25)_0%,transparent_70%)] blur-3xl" />
+            <div className="decor-blur absolute bottom-0 left-0 h-96 w-96 rounded-full bg-[radial-gradient(circle,oklch(0.34_0.16_290_/_0.25)_0%,transparent_70%)] blur-3xl" />
           </div>
 
           <div className="grid items-center gap-10 p-8 sm:p-12 lg:grid-cols-2 lg:gap-12 lg:p-16">

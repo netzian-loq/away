@@ -24,7 +24,7 @@ ONLY = set(argv[1:])
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.render.engine = "CYCLES"
-scene.cycles.samples = 160
+scene.cycles.samples = int(__import__("os").environ.get("ICON_SAMPLES", "160"))
 scene.cycles.use_denoising = True
 scene.cycles.device = "CPU"
 scene.render.film_transparent = True
@@ -36,7 +36,7 @@ scene.view_settings.look = "None"
 
 world = bpy.data.worlds.new("w")
 world.use_nodes = True
-world.node_tree.nodes["Background"].inputs[0].default_value = (0.03, 0.02, 0.06, 1)
+world.node_tree.nodes["Background"].inputs[0].default_value = (0.018, 0.008, 0.05, 1)
 world.node_tree.nodes["Background"].inputs[1].default_value = 0.6
 scene.world = world
 
@@ -67,10 +67,10 @@ def area(name, loc, size, power, color):
     scene.collection.objects.link(obj)
 
 
-area("key", (-3.5, -4.0, 5.0), 4.0, 900, (1.0, 0.96, 1.0))
-area("rim", (3.0, 4.0, 3.0), 3.0, 1400, (0.62, 0.3, 1.0))
-area("fill", (4.5, -3.0, 0.5), 5.0, 180, (0.75, 0.6, 1.0))
-area("top", (0.0, 0.0, 6.0), 6.0, 250, (0.9, 0.85, 1.0))
+area("key", (-3.5, -4.0, 5.0), 4.0, 650, (0.86, 0.8, 1.0))
+area("rim", (3.0, 4.0, 3.0), 3.0, 1700, (0.42, 0.16, 1.0))
+area("fill", (4.5, -3.0, 0.5), 5.0, 160, (0.5, 0.3, 1.0))
+area("top", (0.0, 0.0, 6.0), 6.0, 320, (0.55, 0.38, 1.0))
 
 
 # ── materials ────────────────────────────────────────────────────────────
@@ -90,12 +90,20 @@ def material(name, color, metallic=0.0, rough=0.4, coat=0.0, emit=None, strength
     return mat
 
 
-BODY = material("body", (0.014, 0.011, 0.022), rough=0.32, coat=1.0)
-DARK = material("dark", (0.045, 0.035, 0.075), rough=0.5)
-METAL = material("metal", (0.2, 0.11, 0.36), metallic=1.0, rough=0.28)
-STEEL = material("steel", (0.72, 0.68, 0.84), metallic=1.0, rough=0.22)
-GLOW = material("glow", (0.3, 0.1, 0.7), rough=0.4, emit=(0.45, 0.1, 1.0), strength=1.7)
-SCREEN = material("screen", (0.1, 0.04, 0.25), rough=0.25, emit=(0.36, 0.13, 0.9), strength=0.75)
+# Black and dark purple, matched to the Uefi-Kompile app: near-black lacquer
+# bodies, black-chrome hardware that only picks up the violet rim light, and
+# a deep violet emissive accent rather than the old bright lilac. No pink:
+# every hue sits around 270-285 degrees.
+BODY = material("body", (0.009, 0.007, 0.014), rough=0.3, coat=1.0)
+DARK = material("dark", (0.02, 0.014, 0.034), rough=0.5)
+METAL = material("metal", (0.05, 0.012, 0.13), metallic=1.0, rough=0.3)
+STEEL = material("steel", (0.07, 0.062, 0.09), metallic=1.0, rough=0.26)
+GLOW = material("glow", (0.06, 0.012, 0.2), rough=0.4, emit=(0.13, 0.018, 0.54), strength=1.5)
+# The disk platter faces straight up into the big top light; even a matte
+# black reflects it as grey unless its specular is turned right down.
+PLATTER = material("platter", (0.006, 0.004, 0.012), rough=0.75)
+PLATTER.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.12
+SCREEN = material("screen", (0.03, 0.008, 0.08), rough=0.25, emit=(0.1, 0.02, 0.4), strength=0.85)
 
 
 # ── builders ─────────────────────────────────────────────────────────────
@@ -239,7 +247,9 @@ def bios():
 
 def disk():
     cyl(1.25, 0.05, (0, 0, 0), METAL, bevel=0.012, verts=128)
-    cyl(1.2, 0.012, (0, 0, 0.03), BODY, bevel=0.0, verts=128)
+    # Matte, not lacquer: face-up, a clear coat mirrors the whole top light
+    # and the platter reads as a silver disc.
+    cyl(1.2, 0.012, (0, 0, 0.03), PLATTER, bevel=0.0, verts=128)
     torus(0.86, 0.016, (0, 0, 0.04), GLOW)
     torus(0.6, 0.012, (0, 0, 0.04), GLOW)
     cyl(0.4, 0.07, (0, 0, 0.02), BODY, bevel=0.01)
