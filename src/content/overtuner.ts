@@ -3,6 +3,7 @@
  * brief, 2026-11-13: "a Low-Level App that touches every Surface for go
  * Beyond what a normal full optimization can do", the feature list below, and
  * "price is 40 Euro Yearly, Discussed in ticket for lifetime-Monthly".
+ * Repriced 2026-11-27: "change OverTuner price to 30 Euro Lifetime".
  *
  * The feature lines say what the app does, in his words. Nothing here puts a
  * number on the result or promises one: how much a given PC gains depends on
@@ -27,12 +28,12 @@ export const OVERTUNER = {
   /** Short form for the meta and Open Graph description; `description` stays
    *  the long one for llms.txt and the JSON-LD. */
   metaDescription:
-    "Unlocks Nvidia GPU limits, auxiliary clocks and rail voltage offset, with fan curves and live game optimization. 40€ per year.",
+    "Unlocks Nvidia GPU limits, auxiliary clocks and rail voltage offset, with fan curves and live game optimization. 30€, lifetime licence.",
   description:
-    "OverTuner is a low-level tuning app for Nvidia GPUs and Windows: unlocked limits, auxiliary clocks, rail voltage offset, fan curves, fewer kernel ETW sessions and live game optimization. 40€ per year.",
-  /** Euros per year. Monthly and lifetime are agreed in a Discord ticket. */
-  yearlyPrice: 40,
-  otherTerms: "Monthly or lifetime? Ask in a ticket and we will sort it out there.",
+    "OverTuner is a low-level tuning app for Nvidia GPUs and Windows: unlocked limits, auxiliary clocks, rail voltage offset, fan curves, fewer kernel ETW sessions and live game optimization. 30€ once, lifetime licence.",
+  /** Euros, paid once for a lifetime licence. */
+  lifetimePrice: 30,
+  otherTerms: "Pay once and it is yours: no subscription, no renewal. Questions? Ask in a ticket.",
   cta: "Get OverTuner",
   groups: [
     {

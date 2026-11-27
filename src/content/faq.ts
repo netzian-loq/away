@@ -70,15 +70,14 @@ export const FAQ: FaqEntry[] = [
       "AM4, AM5, Intel and X3D. Choose your platform and every switch and tweak is set for you on screen; nothing is applied until you press Write.",
   },
   // uefi-kompile.ts plans: Normal 25 "For your own PC", "Tunes this PC's BIOS
-  // only"; Pro 45 "Opens, tunes and saves NVRAM exported from any PC".
+  // only"; Pro 40 "Opens, tunes and saves NVRAM exported from any PC".
   {
     question: "Uefi-Kompile: Normal or Pro?",
     answer: `Normal (${normal?.price}€) tunes the BIOS of your own PC, the one you activate. Pro (${pro?.price}€) adds opening, tuning and saving BIOS exports from any PC, for tweakers. Both include ${UEFI_KOMPILE.freeCoins} coins.`,
   },
-  // overtuner.ts: yearlyPrice 40; otherTerms "Monthly or lifetime? Ask in a
-  // ticket".
+  // overtuner.ts: lifetimePrice 30, paid once.
   {
     question: "What does OverTuner cost?",
-    answer: `${OVERTUNER.yearlyPrice}€ per year. For monthly or lifetime, ask in a ticket on Discord and we will sort it out there.`,
+    answer: `${OVERTUNER.lifetimePrice}€, paid once for a lifetime licence. No subscription and nothing to renew.`,
   },
 ];

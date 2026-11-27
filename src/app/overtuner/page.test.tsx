@@ -15,13 +15,13 @@ describe("OverTunerPage", () => {
     expect(screen.getByText(OVERTUNER.tagline)).toBeInTheDocument();
   });
 
-  /** The owner's brief: 40 euros a year, other terms agreed in a ticket. */
-  it("states the yearly price and where the other terms are agreed", async () => {
+  /** The owner's price (2026-11-27): 30 euros, lifetime. */
+  it("states the one-time lifetime price and no yearly one", async () => {
     const { container } = await renderPage();
     const text = container.textContent ?? "";
-    expect(text).toContain("40€");
-    expect(text).toMatch(/per year/);
-    expect(text).toMatch(/monthly or lifetime/i);
+    expect(text).toContain("30€");
+    expect(text).toMatch(/lifetime/i);
+    expect(text).not.toMatch(/per year|\/ year/i);
   });
 
   it("lists every feature from the brief", async () => {

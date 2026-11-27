@@ -54,8 +54,8 @@ function GetButton({ price, className }: { price?: string; className?: string })
 
 export default async function OverTunerPage() {
   const currency = await getDisplayCurrency();
-  const price = formatPrice(OVERTUNER.yearlyPrice, currency);
-  const charged = chargedNote(OVERTUNER.yearlyPrice, currency);
+  const price = formatPrice(OVERTUNER.lifetimePrice, currency);
+  const charged = chargedNote(OVERTUNER.lifetimePrice, currency);
   const [gpu, ...rest] = OVERTUNER.groups;
 
   return (
@@ -66,9 +66,8 @@ export default async function OverTunerPage() {
         path={PATH}
         description={OVERTUNER.description}
         image="/overtuner/main.webp"
-        price={OVERTUNER.yearlyPrice}
-        priceNote="Per year"
-        billingDuration="P1Y"
+        price={OVERTUNER.lifetimePrice}
+        priceNote="One-time payment, lifetime licence"
       />
 
       {/* Hero: the pitch on the left, the real app on the right. */}
@@ -89,7 +88,7 @@ export default async function OverTunerPage() {
 
             <p className="mt-7 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className="font-display text-4xl font-bold text-gradient">{price}</span>
-              <span className="text-sm text-muted-foreground">per year{charged && ` · ${charged}`}</span>
+              <span className="text-sm text-muted-foreground">lifetime{charged && ` · ${charged}`}</span>
             </p>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -204,12 +203,12 @@ export default async function OverTunerPage() {
               <h2 className="font-display text-2xl font-bold sm:text-3xl">One price, the whole app.</h2>
               <p className="mt-6 flex items-baseline justify-center gap-2">
                 <span className="font-display text-6xl font-bold text-gradient">{price}</span>
-                <span className="text-muted-foreground">per year</span>
+                <span className="text-muted-foreground">lifetime</span>
               </p>
               {charged && <p className="mt-2 text-sm text-muted-foreground">{charged}</p>}
               <p className="mx-auto mt-5 max-w-md text-muted-foreground">{OVERTUNER.otherTerms}</p>
               <div className="mt-8 flex justify-center">
-                <GetButton price={`${price} / year`} />
+                <GetButton price={`${price} lifetime`} />
               </div>
             </div>
           </Reveal>

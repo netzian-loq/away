@@ -80,11 +80,13 @@ describe("UefiKompilePage", () => {
     expect(text).not.toMatch(/\+\s?\d+\s?%\s*(fps|lows)/);
   });
 
-  /** The owner's prices (2026-09-30), pinned so a slip in the content shows up here. */
-  it("prices Normal at 25€, Pro at 45€ and the upgrade at 21€", () => {
+  /** The owner's prices (2026-09-30, Pro 40€ since 2026-11-27), pinned so a slip in the content shows up here. */
+  it("prices Normal at 25€, Pro at 40€ and the upgrade at 15€", () => {
     const byId = Object.fromEntries(UEFI_KOMPILE.plans.map((p) => [p.id, p.price]));
-    expect(byId).toEqual({ normal: 25, pro: 45 });
-    expect(UEFI_KOMPILE.upgrade.price).toBe(21);
+    expect(byId).toEqual({ normal: 25, pro: 40 });
+    expect(UEFI_KOMPILE.upgrade.price).toBe(15);
+    // Normal plus the upgrade never costs more than buying Pro outright.
+    expect(byId.normal + UEFI_KOMPILE.upgrade.price).toBeLessThanOrEqual(byId.pro);
   });
 
   /** Computed from the content numbers, so a reprice moves every figure at once. */

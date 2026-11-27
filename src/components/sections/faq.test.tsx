@@ -23,7 +23,7 @@ describe("Faq", () => {
 
   it("quotes prices from the content rather than retyping them", () => {
     const cost = FAQ.find((entry) => entry.question === "What does OverTuner cost?");
-    expect(cost?.answer).toContain(`${OVERTUNER.yearlyPrice}€ per year`);
+    expect(cost?.answer).toContain(`${OVERTUNER.lifetimePrice}€, paid once for a lifetime licence`);
   });
 
   // No FAQPage structured data: Google only shows FAQ rich results for

@@ -18,6 +18,8 @@
  * accessible ... for those who want to test out their bios and max them
  * out", Pro "lightly higher, but you can use this for tweaking purpose".
  * PRO 45€, Normal 25€, Normal -> Pro upgrade 21€, and "Added X3D Preset".
+ * Pro repriced 2026-11-27: "PRO Version of Uefituner 40 instead of 45", and
+ * the upgrade cut to 15€ (owner confirmed) so Normal + upgrade = Pro.
  * "Any PC" is worded as what the app does: every copy runs on the one PC it
  * is activated on; Pro also opens, edits and saves NVRAM exported from other
  * PCs, Normal only this PC's own.
@@ -77,7 +79,7 @@ export const UEFI_KOMPILE = {
     {
       id: "pro",
       name: "Pro",
-      price: 45,
+      price: 40,
       audience: "For tweakers",
       summary: "A little more, made for tweaking: work on any PC's BIOS.",
       points: [
@@ -88,7 +90,7 @@ export const UEFI_KOMPILE = {
     },
   ] as UefiKompilePlan[],
   upgrade: {
-    price: 21,
+    price: 15,
     title: "Normal → Pro",
     line: "Already on Normal? Same PC, same account: we switch your plan and the app shows PRO within about a minute.",
   },
@@ -102,7 +104,7 @@ export const UEFI_KOMPILE = {
   metaDescription:
     "Automated BIOS optimization tool: 400–500 settings tuned for low latency, presets for AM4, AM5, Intel and X3D. From 25€.",
   description:
-    "Uefi-Kompile is a low-level, automated BIOS optimization tool: 400–500 settings tuned for low latency and smoother frames, automated presets for AM4, AM5, Intel and X3D, and 25 coins included. Normal 25€ for your own PC, Pro 45€ for any PC's BIOS.",
+    "Uefi-Kompile is a low-level, automated BIOS optimization tool: 400–500 settings tuned for low latency and smoother frames, automated presets for AM4, AM5, Intel and X3D, and 25 coins included. Normal 25€ for your own PC, Pro 40€ for any PC's BIOS.",
 
   updatesTitle: "Uefi-Kompile updates",
   updates: [
