@@ -9,13 +9,15 @@ import { PurchaseSuccess, type PurchaseReceipt } from "@/components/checkout/pur
 import {
   BUNDLES,
   DEFAULT_PURCHASE,
+  basePrice,
   findPurchasable,
   priceFor,
   servicesInCategory,
   supportsExtreme,
+  upgradePrice,
   type Purchasable,
 } from "@/content/catalog";
-import { CURRENCY, EXTREME_UPGRADE, popularityBadge } from "@/content/pricing";
+import { CURRENCY, EXTREME_UPGRADE, activeSale, popularityBadge } from "@/content/pricing";
 import { SERVICE_CATEGORIES } from "@/content/services";
 import { SITE } from "@/content/site";
 import { applyDiscount, findDiscount, formatAmount, type Discount } from "@/lib/discounts";
@@ -379,7 +381,7 @@ export function CheckoutClient({
                   <span className="flex flex-wrap items-center gap-x-2 text-xs font-semibold">
                     Upgrade to {EXTREME_UPGRADE.name}
                     <span className="text-electric">
-                      +{formatIn(EXTREME_UPGRADE.price, currency)}
+                      +{formatIn(upgradePrice(tier), currency)}
                     </span>
                   </span>
                   <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
@@ -396,14 +398,14 @@ export function CheckoutClient({
             <dl className="mt-6 space-y-2 border-t border-white/10 pt-5 text-sm">
               <div className="flex items-center justify-between gap-3">
                 <dt className="min-w-0 truncate text-muted-foreground">{tier.name}</dt>
-                <dd className="shrink-0">{formatIn(tier.price, currency)}</dd>
+                <dd className="shrink-0">{formatIn(basePrice(tier), currency)}</dd>
               </div>
               {upgraded && (
                 <div className="flex items-center justify-between gap-3">
                   <dt className="min-w-0 truncate text-muted-foreground">
                     {EXTREME_UPGRADE.name}
                   </dt>
-                  <dd className="shrink-0">+{formatIn(EXTREME_UPGRADE.price, currency)}</dd>
+                  <dd className="shrink-0">+{formatIn(upgradePrice(tier), currency)}</dd>
                 </div>
               )}
               {discount && (
@@ -600,8 +602,9 @@ function Group({
       <div className="mt-3 space-y-3">
         {items.map((item) => {
           const selected = item.slug === selectedSlug;
-          const total = applyDiscount(item.price, discount);
-          const badge = popularityBadge(item);
+          const total = applyDiscount(basePrice(item), discount);
+          const sale = activeSale(item.slug);
+          const badge = sale?.label ?? popularityBadge(item);
           return (
             <button
               key={item.slug}
@@ -631,7 +634,7 @@ function Group({
                 </span>
               </span>
               <span className="shrink-0 text-right">
-                {discount && (
+                {(discount || sale) && (
                   <span className="block text-xs text-muted-foreground line-through">
                     {formatIn(item.price, currency)}
                   </span>

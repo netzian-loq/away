@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  basePrice,
   BUNDLES,
   CATALOG,
   DEFAULT_PURCHASE,
@@ -10,8 +11,9 @@ import {
   savingOn,
   SINGLE_SERVICES,
   supportsExtreme,
+  upgradePrice,
 } from "./catalog";
-import { PRICING_TIERS } from "./pricing";
+import { activeSale, EXTREME_UPGRADE, PACKAGE_SALES, PRICING_TIERS } from "./pricing";
 import { SERVICES } from "./services";
 
 describe("CATALOG", () => {
@@ -134,5 +136,41 @@ describe("what a package saves against its parts", () => {
   it("keeps the smallest package's saving below the threshold worth printing", () => {
     const standard = PRICING_TIERS.find((tier) => tier.slug === "standard")!;
     expect(savingOn(standard)).toBeLessThan(MIN_SHOWN_SAVING);
+  });
+});
+
+describe("the 24h Standard sale", () => {
+  const standard = findPurchasable("standard")!;
+  const sale = PACKAGE_SALES.find((s) => s.slug === "standard")!;
+  const during = Date.parse(sale.startsAt) + 60_000;
+  const after = Date.parse(sale.endsAt);
+
+  it("prices Standard at 30€, or 35€ with Extreme Windows Tuning, while it runs", () => {
+    expect(activeSale("standard", during)).not.toBeNull();
+    expect(priceFor(standard, false, during)).toBe(30);
+    expect(priceFor(standard, true, during)).toBe(35);
+    expect(basePrice(standard, during)).toBe(30);
+    expect(upgradePrice(standard, during)).toBe(5);
+  });
+
+  it("goes back to the regular price the moment it ends, with no deploy", () => {
+    expect(activeSale("standard", after)).toBeNull();
+    expect(priceFor(standard, false, after)).toBe(standard.price);
+    expect(priceFor(standard, true, after)).toBe(standard.price + EXTREME_UPGRADE.price);
+  });
+
+  it("leaves every other package alone", () => {
+    for (const tier of PRICING_TIERS.filter((t) => t.slug !== "standard")) {
+      expect(priceFor(findPurchasable(tier.slug)!, false, during)).toBe(tier.price);
+    }
+  });
+
+  it("runs for about a day and is always cheaper than the regular price", () => {
+    for (const s of PACKAGE_SALES) {
+      const tier = PRICING_TIERS.find((t) => t.slug === s.slug)!;
+      expect(Date.parse(s.endsAt) - Date.parse(s.startsAt)).toBeLessThanOrEqual(25 * 3600_000);
+      expect(s.price).toBeLessThan(tier.price);
+      expect(s.extremePrice).toBeLessThan(tier.price + EXTREME_UPGRADE.price);
+    }
   });
 });

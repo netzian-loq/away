@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
 import { buttonVariants } from "@/components/ui/button";
-import { SINGLE_SERVICES } from "@/content/catalog";
+import { SINGLE_SERVICES, basePrice } from "@/content/catalog";
 import { PRICING_TIERS, popularityBadge, type PricingTier } from "@/content/pricing";
 import { applyDiscount, type Discount } from "@/lib/discounts";
 import { chargedNote, formatIn, formatPrice, type DisplayCurrency } from "@/lib/money";
@@ -94,7 +94,7 @@ function FeaturedPackage({
   discount: Discount;
   currency: DisplayCurrency;
 }) {
-  const yours = applyDiscount(tier.price, discount);
+  const yours = applyDiscount(basePrice(tier), discount);
   const charged = chargedNote(yours, currency);
 
   return (
@@ -117,7 +117,7 @@ function FeaturedPackage({
           {formatPrice(yours, currency)}
         </span>
         <span className="font-mono text-base text-muted-foreground line-through">
-          {formatIn(tier.price, currency)}
+          {formatIn(basePrice(tier), currency)}
         </span>
       </div>
       {charged && <span className="mt-1 text-xs text-muted-foreground">{charged}</span>}
@@ -156,7 +156,7 @@ function PackageTile({
   discount: Discount;
   currency: DisplayCurrency;
 }) {
-  const yours = applyDiscount(tier.price, discount);
+  const yours = applyDiscount(basePrice(tier), discount);
   const charged = chargedNote(yours, currency);
   const badge = popularityBadge(tier);
 
@@ -187,7 +187,7 @@ function PackageTile({
           {charged && <span className="block text-[11px] text-muted-foreground">{charged}</span>}
         </span>
         <span className="font-mono text-xs text-muted-foreground line-through">
-          {formatIn(tier.price, currency)}
+          {formatIn(basePrice(tier), currency)}
         </span>
       </span>
     </Link>

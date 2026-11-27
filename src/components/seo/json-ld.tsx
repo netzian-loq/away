@@ -1,4 +1,5 @@
 import { PRICING_TIERS } from "@/content/pricing";
+import { basePrice } from "@/content/catalog";
 import { SERVICES } from "@/content/services";
 import { SITE } from "@/content/site";
 
@@ -36,7 +37,7 @@ export function JsonLd() {
             ...PRICING_TIERS.map((tier) => ({
               "@type": "Offer",
               priceCurrency: "EUR",
-              price: String(tier.price),
+              price: String(basePrice(tier)),
               url: `${SITE.url}/checkout?item=${tier.slug}`,
               itemOffered: {
                 "@type": "Service",

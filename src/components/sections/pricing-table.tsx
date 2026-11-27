@@ -3,8 +3,9 @@ import { ArrowRight, Check } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
 import { MaskReveal } from "@/components/motion/mask-reveal";
 import { buttonVariants } from "@/components/ui/button";
-import { EXTREME_UPGRADE, PRICING_TIERS, popularityBadge } from "@/content/pricing";
-import { MIN_SHOWN_SAVING, partsTotal, savingOn } from "@/content/catalog";
+import { EXTREME_UPGRADE, PRICING_TIERS, activeSale, popularityBadge } from "@/content/pricing";
+import { MIN_SHOWN_SAVING, basePrice, partsTotal, savingOn } from "@/content/catalog";
+import { DealCountdown } from "@/components/sections/deal-countdown";
 import { BASE_CURRENCY, chargedNote, formatIn, formatPrice, type DisplayCurrency } from "@/lib/money";
 
 export function PricingTable({ currency = BASE_CURRENCY }: { currency?: DisplayCurrency }) {
@@ -32,6 +33,15 @@ export function PricingTable({ currency = BASE_CURRENCY }: { currency?: DisplayC
             const parts = partsTotal(tier);
             const saving = savingOn(tier);
             const badge = popularityBadge(tier);
+            // A running sale outranks the popularity badge on the same card:
+            // the time limit is the thing to see first.
+            const sale = activeSale(tier.slug);
+            const price = basePrice(tier);
+            const anchor = sale
+              ? { was: tier.price, save: tier.price - price }
+              : saving >= MIN_SHOWN_SAVING && parts !== null
+                ? { was: parts, save: saving }
+                : null;
 
             return (
               <Reveal key={tier.name} delay={i * 0.06}>
@@ -48,7 +58,12 @@ export function PricingTable({ currency = BASE_CURRENCY }: { currency?: DisplayC
                     the two never read as equals. The outlined one sits on an
                     opaque background-coloured fill because it straddles the
                     card's top border. */}
-                {badge && (
+                {sale && (
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-[var(--electric-fill)] to-[var(--electric-deep)] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[var(--on-electric)] shadow-[0_8px_24px_-8px_var(--electric-glow)]">
+                    {sale.label}
+                  </span>
+                )}
+                {badge && !sale && (
                   <span
                     className={`absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wider ${
                       tier.featured
@@ -66,23 +81,33 @@ export function PricingTable({ currency = BASE_CURRENCY }: { currency?: DisplayC
                     cost separately. Both numbers are derived from the same
                     catalog the checkout prices from, so neither can drift
                     away from what is actually charged. */}
-                {saving >= MIN_SHOWN_SAVING && parts !== null && (
+                {/* During a sale the anchor is the package's own regular
+                    price, so the struck number and the saving agree. */}
+                {anchor !== null && (
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <span className="font-mono text-sm text-muted-foreground line-through">
-                      {formatIn(parts, currency)}
+                      {formatIn(anchor.was, currency)}
                     </span>
                     <span className="rounded-full border border-cyan-accent/40 bg-cyan-accent/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-cyan-accent">
-                      Save {formatIn(saving, currency)}
+                      Save {formatIn(anchor.save, currency)}
                     </span>
                   </div>
                 )}
 
                 <div className="mt-2 font-display text-4xl font-bold text-gradient">
-                  {formatPrice(tier.price, currency)}
+                  {formatPrice(price, currency)}
                 </div>
-                {chargedNote(tier.price, currency) && (
+                {chargedNote(price, currency) && (
                   <div className="mt-1 text-xs text-muted-foreground">
-                    {chargedNote(tier.price, currency)}
+                    {chargedNote(price, currency)}
+                  </div>
+                )}
+                {sale && (
+                  <div className="mt-2 space-y-1 text-xs">
+                    <div className="text-foreground/85">
+                      {formatPrice(sale.extremePrice, currency)} with {EXTREME_UPGRADE.name}
+                    </div>
+                    <DealCountdown endsAt={sale.endsAt} className="block text-electric" />
                   </div>
                 )}
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{tier.description}</p>

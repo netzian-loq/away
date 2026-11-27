@@ -1,4 +1,4 @@
-import { EXTREME_UPGRADE, PRICING_TIERS, type PricingTier } from "./pricing";
+import { EXTREME_UPGRADE, PRICING_TIERS, activeSale, type PricingTier } from "./pricing";
 import { SERVICES, type ServiceCategory } from "./services";
 
 /**
@@ -79,8 +79,20 @@ export function supportsExtreme(item: Purchasable): boolean {
  * upgrade is charged for it — and one that asks for it on something that
  * can't take it is charged the plain price rather than refused.
  */
-export function priceFor(item: Purchasable, extreme = false): number {
-  return extreme && supportsExtreme(item) ? item.price + EXTREME_UPGRADE.price : item.price;
+export function priceFor(item: Purchasable, extreme = false, now: number = Date.now()): number {
+  const base = basePrice(item, now);
+  return extreme && supportsExtreme(item) ? base + upgradePrice(item, now) : base;
+}
+
+/** The item's price right now: the sale price while a sale runs, else the list price. */
+export function basePrice(item: { slug: string; price: number }, now: number = Date.now()): number {
+  return activeSale(item.slug, now)?.price ?? item.price;
+}
+
+/** What the Extreme Windows upgrade adds to this item right now. */
+export function upgradePrice(item: { slug: string }, now: number = Date.now()): number {
+  const sale = activeSale(item.slug, now);
+  return sale ? sale.extremePrice - sale.price : EXTREME_UPGRADE.price;
 }
 
 /** Server-side price lookup — the browser only ever sends a slug. */
@@ -114,10 +126,10 @@ export function partsTotal(tier: PricingTier): number | null {
 }
 
 /** What a package saves against its parts. 0 when it saves nothing. */
-export function savingOn(tier: PricingTier): number {
+export function savingOn(tier: PricingTier, now: number = Date.now()): number {
   const parts = partsTotal(tier);
   if (parts === null) return 0;
-  return Math.max(0, Math.round((parts - tier.price) * 100) / 100);
+  return Math.max(0, Math.round((parts - basePrice(tier, now)) * 100) / 100);
 }
 
 /**

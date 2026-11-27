@@ -86,6 +86,46 @@ export const EXTREME_UPGRADE = {
   note: "Kernel, scheduler and dxgkrnl tuning, aggressive service strip, per-game configuration.",
 } as const;
 
+/**
+ * Time-limited package prices. While one is running, every payment path and
+ * every price on the site uses it (through `basePrice` / `priceFor` in
+ * catalog.ts), and the moment `endsAt` passes they all fall back to the
+ * regular price on their own: no deploy is needed to end a sale.
+ */
+export interface PackageSale {
+  slug: string;
+  /** Package price during the sale, euros. */
+  price: number;
+  /** Price with the Extreme Windows Tuning upgrade during the sale. */
+  extremePrice: number;
+  /** ISO time the sale starts (inclusive) and ends (exclusive). */
+  startsAt: string;
+  endsAt: string;
+  label: string;
+}
+
+/** Owner, 2026-11-27: "make for 24h standard pack 30 and 35 with extreme
+ *  windows tuning". Ends 28 Nov 14:00 Italy time. */
+export const PACKAGE_SALES: PackageSale[] = [
+  {
+    slug: "standard",
+    price: 30,
+    extremePrice: 35,
+    startsAt: "2026-11-27T12:00:00Z",
+    endsAt: "2026-11-28T13:00:00Z",
+    label: "24h deal",
+  },
+];
+
+/** The sale running on a package right now, if any. */
+export function activeSale(slug: string, now: number = Date.now()): PackageSale | null {
+  return (
+    PACKAGE_SALES.find(
+      (sale) => sale.slug === slug && now >= Date.parse(sale.startsAt) && now < Date.parse(sale.endsAt),
+    ) ?? null
+  );
+}
+
 /** Currency every package is priced and charged in. */
 export const CURRENCY = "EUR";
 

@@ -2,6 +2,12 @@ import "@testing-library/jest-dom/vitest";
 import { vi } from "vitest";
 import React from "react";
 
+// The clock every test reads, pinned after every dated sale in
+// content/pricing.ts so prices are the regular ones whatever day the suite
+// runs. Only Date is mocked (timers stay real). Tests that are about a sale
+// pass an explicit `now` or set their own time.
+vi.setSystemTime(new Date("2030-01-01T00:00:00Z"));
+
 // Nearly every component/page test below renders `next/link` and queries the
 // resulting <a> via getByRole("link", ...). Rendering the real next/link
 // outside an actual Next.js app router context is version-sensitive and a
